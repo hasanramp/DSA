@@ -1,0 +1,9 @@
+a = empty set
+For each vertex V element G.V
+    MAKE_SET(V)
+CREATE a single list of edges in G.E.
+Sort the list of edges into increasing order of weight(w)
+for each (u, v) taken from sorted list in order
+    IF FIND_SET(u) not equals FIND_SET(V)
+        A = AU{(u,v)}
+        UNION(u,v)

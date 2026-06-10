@@ -1,0 +1,146 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct Node {
+	int data;
+	struct Node* right;
+	struct Node* left;
+}Node;
+
+Node* create(int a) {
+	Node* newNode;
+	newNode = (Node*)malloc(sizeof(Node));
+	newNode->data = a;
+	newNode->right = NULL;
+	newNode->left = NULL;
+}
+
+void preOrder(Node* root) {
+	if (root) {
+		printf("%d ", root->data);
+		preOrder(root->left);
+		preOrder(root->right);
+	}
+}
+
+void inOrder(Node* root) {
+	if (root) {
+		inOrder(root->left);
+		printf("%d ", root->data);
+		inOrder(root->right);
+	}
+}
+
+void postOrder(Node* root) {
+	if (root) {
+		postOrder(root->left);
+		printf("%d ", root->data);
+		postOrder(root->right);
+	}
+}
+
+void insert(Node* root, int a) {
+	Node* newNode = create(a);
+	Node* temp = root;
+
+	while (temp) {
+		if (a < temp->data) {
+			if (temp->left) {
+				temp = temp->left;
+			}else {
+				temp->left = newNode;
+				break;
+			}
+		}else {
+			if (temp->right) {
+				temp = temp->right;
+			}else {
+				temp->right = newNode;
+				break;
+			}
+		}
+	}
+}
+
+void delete(Node* root, int a) {
+	Node* temp = root;
+	Node* parent;
+	int notFound = 0;
+
+	while (temp->data != a) {
+		parent = temp;
+		if (a < temp->data) {
+			if (temp->left)
+				temp = temp->left;
+			else {
+				notFound = 1;
+				break;
+			}
+		}
+		else {
+			if (temp->right)
+				temp = temp->right;
+			else {
+				notFound = 1;
+				break;
+			}
+		}
+	}
+
+	if (notFound) {
+		printf("Data not found. Can't delete!\n");
+		return;
+	}
+
+	if (!temp->right && !temp->left) {
+		if (parent->right == temp) {
+			parent->right = NULL;
+		}else {
+			parent->left = NULL;
+		}
+		free(temp);
+	}else if (!temp->right && temp->left) {
+		if (parent->right == temp) {
+			parent->right = temp->left;
+		}else {
+			parent->left = temp->left;
+		}
+		free(temp);
+	}else if (temp->right && !temp->left) {
+		if (parent->right == temp) {
+			parent->right = temp->right;
+		}else {
+			parent->left = temp->right;
+		}
+		free(temp);
+	}else {
+		Node* predecessor = temp->right;
+		while (predecessor->left) {
+			predecessor = predecessor->left;
+		}
+		int preData = predecessor->data;
+		delete(temp, preData);
+		temp->data = preData;
+		return;
+	}
+
+}
+
+int main() {
+
+	Node* root = create(100);
+	insert(root, 110);
+	insert(root, 90);
+	insert(root, 120);
+	insert(root, 99);
+	insert(root, 105);
+	insert(root, 103);
+	insert(root, 104);
+
+	inOrder(root);
+	printf("\n");
+	delete(root, 110);
+	inOrder(root);
+	printf("\n");
+
+}
